@@ -27,16 +27,15 @@ public class CommunityService {
     private final CommunityRepository communityRepository;
     private final CommunityFileRepository communityFileRepository;
 
-    public void save(CommunityDTO communityDTO) throws IOException {
-        if(communityDTO.getCommunityFile().isEmpty()){
-            CommunityEntity communityEntity = CommunityEntity.toSaveEntity(communityDTO);
+    public void save(CommunityDTO.CommunityRequest request) throws IOException {
+        if (request.getCommunityFile() == null
+                || request.getCommunityFile().isEmpty()) {
+            CommunityEntity communityEntity = CommunityDTO.CommunityRequest.toEntity(request);
             communityRepository.save(communityEntity);
         } else{
-            CommunityEntity communityEntity = CommunityEntity.toSaveFileEntity(communityDTO);
-            Long savedId = communityRepository.save(communityEntity).getId();
-            CommunityEntity community = communityRepository.findById(savedId).get();
-            for(MultipartFile communityFile: communityDTO.getCommunityFile()) {
-//                MultipartFile communityFile = communityDTO.getCommunityFile();
+            CommunityEntity communityEntity = CommunityDTO.CommunityRequest.toFileEntity(request);
+            CommunityEntity community = communityRepository.save(communityEntity);
+            for(MultipartFile communityFile: request.getCommunityFile()) {
                 String originalFilename = communityFile.getOriginalFilename();
                 String storedFileName = System.currentTimeMillis() + "" + originalFilename;
                 String savePath = "/Users/soyoungahn/Documents/Final Project/RecylingApp/src/main/resources/static/userUploaded/" + storedFileName;
@@ -45,14 +44,13 @@ public class CommunityService {
                 communityFileRepository.save(communityFileEntity);
             }
         }
-
     }
     @Transactional
-    public List<CommunityDTO> findAll() {
+    public List<CommunityDTO.CommunityResponse> findAll() {
         List<CommunityEntity> communityEntityList = communityRepository.findAll();
-        List<CommunityDTO> communityDTOList = new ArrayList<>();
+        List<CommunityDTO.CommunityResponse> communityDTOList = new ArrayList<>();
         for(CommunityEntity communityEntity: communityEntityList){
-            communityDTOList.add(CommunityDTO.toCommunityDTO(communityEntity));
+            communityDTOList.add(CommunityDTO.CommunityResponse.fromDTO(communityEntity));
         }
         return communityDTOList;
     }
@@ -61,29 +59,30 @@ public class CommunityService {
     public void updateViews(Long id) {
         communityRepository.updateViews(id);
     }
+
     @Transactional
-    public CommunityDTO findById(Long id){
-        Optional<CommunityEntity> optionalCommunityEntity = communityRepository.findById(id);
-        if(optionalCommunityEntity.isPresent()){
-            CommunityEntity communityEntity = optionalCommunityEntity.get();
-            CommunityDTO communityDTO = CommunityDTO.toCommunityDTO(communityEntity);
-            return communityDTO;
-        } else {
-            return null;
-        }
+    public CommunityDTO.CommunityResponse findById(Long id) {
+        CommunityEntity communityEntity = communityRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+        return CommunityDTO.CommunityResponse.fromDTO(communityEntity);
     }
 
-    public CommunityDTO update(CommunityDTO communityDTO) {
-        CommunityEntity communityEntity = CommunityEntity.toUpdateEntity(communityDTO);
+    @Transactional
+    public CommunityDTO.CommunityResponse update(Long id, CommunityDTO.CommunityRequest request) {
+        CommunityEntity communityEntity = communityRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+        communityEntity.setTitle(request.getTitle());
+        communityEntity.setTextarea(request.getTextarea());
         communityRepository.save(communityEntity);
-        return findById(communityDTO.getId());
+
+        return CommunityDTO.CommunityResponse.fromDTO(communityEntity);
     }
 
     public void delete(Long id) {
         communityRepository.deleteById(id);
     }
 
-    public Page<CommunityDTO> paging(Pageable pageable) {
+    public Page<CommunityDTO.CommunityResponse> paging(Pageable pageable) {
         int page = pageable.getPageNumber() -1;
         int pageLimit = 5;
         Page<CommunityEntity> communityEntities =
@@ -98,7 +97,7 @@ public class CommunityService {
         System.out.println("communityEntities.isFirst() = " + communityEntities.isFirst());
         System.out.println("communityEntities.isLast() = " + communityEntities.isLast());
 
-        Page<CommunityDTO> communityDTOS = communityEntities.map(community -> new CommunityDTO(community.getId(), community.getFirstname(), community.getTitle(), community.getViews(), community.getCreatedTime()));
-        return communityDTOS;
+        Page<CommunityDTO.CommunityResponse> responses = communityEntities.map(CommunityDTO.CommunityResponse::fromDTO);
+        return responses;
     }
 }

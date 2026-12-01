@@ -15,10 +15,8 @@ public class CommunityFileEntity extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
     private String originalFileName;
 
-    @Column
     private String storedFileName;
 
     @ManyToOne(fetch = FetchType.LAZY)
