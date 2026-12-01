@@ -55,7 +55,7 @@ public class CommunityDTO {
         private List<String> storedFileName;
         private boolean fileAttached;
 
-        public static CommunityDTO.CommunityResponse fromDTO(CommunityEntity communityEntity){
+        public static CommunityDTO.CommunityResponse fromEntity(CommunityEntity communityEntity){
             var response = CommunityDTO.CommunityResponse.builder()
                     .id(communityEntity.getId())
                     .firstname(communityEntity.getFirstname())

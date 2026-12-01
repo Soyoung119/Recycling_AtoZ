@@ -50,7 +50,7 @@ public class CommunityService {
         List<CommunityEntity> communityEntityList = communityRepository.findAll();
         List<CommunityDTO.CommunityResponse> communityDTOList = new ArrayList<>();
         for(CommunityEntity communityEntity: communityEntityList){
-            communityDTOList.add(CommunityDTO.CommunityResponse.fromDTO(communityEntity));
+            communityDTOList.add(CommunityDTO.CommunityResponse.fromEntity(communityEntity));
         }
         return communityDTOList;
     }
@@ -64,7 +64,7 @@ public class CommunityService {
     public CommunityDTO.CommunityResponse findById(Long id) {
         CommunityEntity communityEntity = communityRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
-        return CommunityDTO.CommunityResponse.fromDTO(communityEntity);
+        return CommunityDTO.CommunityResponse.fromEntity(communityEntity);
     }
 
     @Transactional
@@ -75,7 +75,7 @@ public class CommunityService {
         communityEntity.setTextarea(request.getTextarea());
         communityRepository.save(communityEntity);
 
-        return CommunityDTO.CommunityResponse.fromDTO(communityEntity);
+        return CommunityDTO.CommunityResponse.fromEntity(communityEntity);
     }
 
     public void delete(Long id) {
@@ -97,7 +97,7 @@ public class CommunityService {
         System.out.println("communityEntities.isFirst() = " + communityEntities.isFirst());
         System.out.println("communityEntities.isLast() = " + communityEntities.isLast());
 
-        Page<CommunityDTO.CommunityResponse> responses = communityEntities.map(CommunityDTO.CommunityResponse::fromDTO);
+        Page<CommunityDTO.CommunityResponse> responses = communityEntities.map(CommunityDTO.CommunityResponse::fromEntity);
         return responses;
     }
 }
