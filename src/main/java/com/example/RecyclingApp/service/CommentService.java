@@ -6,6 +6,7 @@ import com.example.RecyclingApp.entity.CommunityEntity;
 import com.example.RecyclingApp.repository.CommentRepository;
 import com.example.RecyclingApp.repository.CommunityRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.repository.core.support.RepositoryMethodInvocationListener;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -18,25 +19,22 @@ public class CommentService {
     private final CommentRepository commentRepository;
     private final CommunityRepository communityRepository;
 
-    public Long save(CommentDTO commentDTO) {
-        Optional<CommunityEntity> optionalCommunityEntity = communityRepository.findById(commentDTO.getCommunityId());
-        if(optionalCommunityEntity.isPresent()){
-            CommunityEntity communityEntity = optionalCommunityEntity.get();
-            CommentEntity commentEntity = CommentEntity.toSaveEntity(commentDTO, communityEntity);
-            return commentRepository.save(commentEntity).getId();
-        } else{
-            return null;
-        }
+    public void save(Long communityId, CommentDTO.CommentRequest request){
+        CommunityEntity communityEntity= communityRepository.findById(communityId)
+                .orElseThrow(() -> new IllegalArgumentException("Post not found"));
+        CommentEntity commentEntity = request.toEntity(communityEntity);
+        commentRepository.save(commentEntity);
     }
 
-    public List<CommentDTO> findAll(Long communityId) {
-        CommunityEntity communityEntity = communityRepository.findById(communityId).get();
+    public List<CommentDTO.CommentResponse> findAll(Long communityId) {
+        CommunityEntity communityEntity = communityRepository.findById(communityId)
+                .orElseThrow(() -> new IllegalArgumentException("Post not found"));
         List<CommentEntity> commentEntityList = commentRepository.findAllByCommunityEntityOrderByIdDesc(communityEntity);
-        List<CommentDTO> commentDTOList = new ArrayList<>();
+        List<CommentDTO.CommentResponse> commentList = new ArrayList<>();
         for (CommentEntity commentEntity : commentEntityList) {
-            CommentDTO commentDTO = CommentDTO.toCommentDTO(commentEntity, communityId);
-            commentDTOList.add(commentDTO);
+            CommentDTO.CommentResponse response = CommentDTO.CommentResponse.fromEntity(commentEntity, communityId);
+            commentList.add(response);
         }
-        return commentDTOList;
+        return commentList;
     }
 }
