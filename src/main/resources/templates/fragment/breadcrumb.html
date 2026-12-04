@@ -1,10 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+<nav aria-label="breadcrumb" th:fragment="breadcrumb(currentPage)" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <ol class="breadcrumb p-3 bg-body-tertiary rounded-3">
+        <li class="breadcrumb-item">
+            <a class="link-body-emphasis" th:href="@{/recycling/index}">
+                <i class="fa-solid fa-house-chimney"></i>
+            </a>
+        </li>
+
+        <li class="breadcrumb-item">
+            <a class="link-body-emphasis fw-semibold text-decoration-none" th:href="@{/recycling/items/moreItems}">Recycle an item</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page"
+            th:text="${currentPage}">
+        </li>
+    </ol>
+</nav>
