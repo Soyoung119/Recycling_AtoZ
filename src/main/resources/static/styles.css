@@ -837,3 +837,12 @@ h3.head {
 .member_list_content .table {
     margin: 0 auto;
 }
+
+.btn-primary,
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: green;
+    border: none;
+    box-shadow: none;
+}
