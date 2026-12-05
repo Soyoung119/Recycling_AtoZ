@@ -1,65 +1,127 @@
-        var map;
-        var infoWindow;
+let map;
 
-        function initMap() {
-            map = new google.maps.Map(document.getElementById('map'), {
-                center: {lat: -34.397, lng: 150.644},
-                zoom: 15
-            });
+async function init() {
 
-            infoWindow = new google.maps.InfoWindow();
+    navigator.geolocation.getCurrentPosition(async position => {
 
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(function(position) {
-                    var userLocation = {
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    };
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
 
-                    map.setCenter(userLocation);
+        const { Map } = await google.maps.importLibrary("maps");
+        const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
 
-                    var userMarker = new google.maps.Marker({
-                        position: userLocation,
-                        map: map,
-                        title: 'Your Location'
-                    });
+        map = new Map(document.getElementById("map"), {
+            center: { lat: lat, lng: lng },
+            zoom: 15,
+            mapId: "DEMO_MAP_ID"
+        });
 
-                    // marker event of your location
-                    userMarker.addListener('click', function() {
-                        infoWindow.setContent('Your Location');
-                        infoWindow.open(map, userMarker);
-                    });
+        const circle = new google.maps.Circle({
+            map: map,
+            center: { lat: lat, lng: lng },
+            radius: 1000,
+            strokeColor: "#4285F4",
+            strokeOpacity: 0.8,
+            strokeWeight: 2,
+            fillColor: "#4285F4",
+            fillOpacity: 0.15
+        });
 
-                    var request = {
-                        location: userLocation,
-                        radius: 2000,
-                        keyword: 'recycling center'
-                    };
+        const response = await fetch(
+            `/recycling/api/glass-banks?lat=${lat}&lng=${lng}&radius=1000`
+        );
 
-                    var service = new google.maps.places.PlacesService(map);
-                    service.nearbySearch(request, function(results, status) {
-                        if (status == google.maps.places.PlacesServiceStatus.OK) {
-
-                            for (var i = 0; i < results.length; i++) {
-                                createMarker(results[i]);
-                            }
-                        }
-                    });
-                });
-            }
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
         }
 
-        function createMarker(place) {
-            console.log(JSON.stringify(place, null, 2));
-            var marker = new google.maps.Marker({
+        const places = await response.json();
+
+        const infoWindow = new google.maps.InfoWindow();
+
+        places.forEach(place => {
+
+            const marker = new AdvancedMarkerElement({
+                position: {
+                    lat: place.location.latitude,
+                    lng: place.location.longitude
+                },
                 map: map,
-                position: place.geometry.location,
-                title: place.name
+                title: place.displayName.text,
+                gmpClickable: true
             });
 
-            // marker event of place
-            marker.addListener('click', function() {
-                infoWindow.setContent(place.name);
-                infoWindow.open(map, marker);
+            marker.addEventListener("gmp-click", async () => {
+                const content = document.createElement("div");
+
+                const name = document.createElement("strong");
+                name.textContent = place.displayName.text;
+
+                const address = document.createElement("p");
+                address.textContent = place.formattedAddress;
+
+                content.append(name, address);
+
+                if (place.photos && place.photos.length > 0) {
+
+                    const loading = document.createElement("p");
+                    loading.textContent = "Loading photo...";
+                    content.append(loading);
+
+                    infoWindow.setContent(content);
+                    infoWindow.open({
+                        map: map,
+                        anchor: marker
+                    });
+
+                    try {
+                        const photoName = place.photos[0].name;
+
+                        const photoResponse = await fetch(
+                            `/recycling/api/photo?name=${encodeURIComponent(photoName)}`
+                        );
+
+                        if (!photoResponse.ok) {
+                            throw new Error(`Photo HTTP error: ${photoResponse.status}`);
+                        }
+
+                        const photoData = await photoResponse.json();
+
+                        console.log("Photo URL:", photoData.photoUri);
+
+                        const img = document.createElement("img");
+                        img.src = photoData.photoUri;
+                        img.alt = place.displayName.text;
+                        img.style.width = "250px";
+                        img.style.maxWidth = "100%";
+                        img.style.height = "auto";
+                        img.style.marginTop = "10px";
+
+                        loading.remove();
+                        content.append(img);
+
+                        infoWindow.setContent(content);
+
+                    } catch (error) {
+                        console.error("Photo error:", error);
+                        loading.textContent = "Unable to load photo.";
+                    }
+
+                } else {
+                    console.log("No photos available for this place.");
+
+                    infoWindow.setContent(content);
+                    infoWindow.open({
+                        map: map,
+                        anchor: marker
+                    });
+                }
             });
-        }
+        });
+
+    }, error => {
+        console.error('Location error:', error);
+    });
+}
+
+void init();

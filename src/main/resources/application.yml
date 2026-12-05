@@ -1,69 +1,61 @@
-#Server port
+# Server port
 server:
   port: 8888
   connection-timeout: 60000
 
-#API
 spring:
+  # Google Cloud
   cloud:
     gcp:
       project-id: sage-wave-406011
       credentials:
         location: file:/Users/soyoungahn/Documents/Final Project/sage-wave-406011-ebd44015c4c7.json
+
+  # File upload
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
 
-# data base
+  # Database
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/db_recycling
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+
+  # Thymeleaf
   thymeleaf:
     cache: false
 
-  # Pretty print SQL
+  # JPA
   jpa:
     show-sql: false
     hibernate:
       ddl-auto: update
-      format_sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database-platform: org.hibernate.dialect.MySQLDialect
+    open-in-view: false
 
-  # JPA logging setting
-  # Print query as a debug level
-  logging:
-    level:
-      org:
-        hibernate:
-          SQL: DEBUG
+  # Spring Data
+  data:
+    web:
+      pageable:
+        max-page-size: 100
 
-  #Display parameter
-          type:
-            descriptor:
-              sql:
-                BasicBinder: TRACE
+  # Google Maps
+  google:
+    maps:
+      api-key: ${GOOGLE_MAPS_API_KEY}
 
-# Spring data jpa
-  database-platform: org.hibernate.dialect.MySQLDialect
-  open-in-view: false
-
-#  rootLogger:
-#    level: DEBUG
-#    appenderRef: A1
-#
-#  appenders:
-#    A1:
-#      type: org.apache.log4j.ConsoleAppender
-#      layout:
-#        type: org.apache.log4j.PatternLayout
-#        conversionPattern: "%-4r [%t] %-5p %c %x - %m%n"
-
-
-
-#spring.jpa.hibernate.ddl-auto=update
-#spring.jpa.show-sql: true
-
-
-
+# Logging
+logging:
+  level:
+    org:
+      hibernate:
+        SQL: DEBUG
+        orm:
+          jdbc:
+            bind: TRACE

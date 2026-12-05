@@ -1,5 +1,6 @@
 package com.example.RecyclingApp.controller;
 
+import com.example.RecyclingApp.service.GoogleMapsService;
 import com.example.RecyclingApp.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -7,11 +8,13 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 @RequiredArgsConstructor
 public class PageController {
     private final MemberService memberService;
+    private final GoogleMapsService googleMapsService;
 
     @GetMapping("/recycling/index")
     public String index(@AuthenticationPrincipal UserDetails userDetails, Model model){
@@ -50,10 +53,9 @@ public class PageController {
     }
 
     @GetMapping("/recycling/items/batteries")
-    public String batteries(){
+    public String batteries() {
         return "items/batteries";
     }
-
     @GetMapping("/recycling/items/glass")
     public String glass(){
         return "items/glass";

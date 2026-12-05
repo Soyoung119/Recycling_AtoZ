@@ -846,3 +846,10 @@ h3.head {
     border: none;
     box-shadow: none;
 }
+
+#map {
+    width: auto;
+    height: 500px;
+    margin-left: 80px;
+    margin-right: 80px;
+}

@@ -52,7 +52,6 @@
 			<artifactId>spring-cloud-gcp-starter-vision</artifactId>
 		</dependency>
 
-		<!-- Lombok -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
