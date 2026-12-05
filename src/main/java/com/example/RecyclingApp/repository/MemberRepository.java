@@ -8,5 +8,4 @@ import java.util.Optional;
 public interface MemberRepository extends JpaRepository<MemberEntity, Long> {
     // find member's details by email (Select * from member_table where emailAddress=?)
     Optional<MemberEntity> findByEmailAddress(String emailAddress);
-
 }

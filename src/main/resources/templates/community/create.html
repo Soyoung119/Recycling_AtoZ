@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
-<head th:replace="~{fragment/head :: head}"></head>
+<head th:replace="~{fragment/head :: head('Create')}"></head>
 
   <body>
   <nav th:replace="~{fragment/header :: nav}"></nav>
@@ -13,12 +13,12 @@
 
     <div class="board_list_wrap">
       <div class="save_list">
-        <form action="/recycling/community/save" method="post" enctype="multipart/form-data">
+        <form th:action="@{/recycling/community/create}" method="post" enctype="multipart/form-data">
 
         <input class="first_row"
                type="text"
                name="firstname"
-               th:value="${session.firstname}" readonly><br>
+               th:value="${firstname}" readonly><br>
 
         <input class="second_row"
                type="text"

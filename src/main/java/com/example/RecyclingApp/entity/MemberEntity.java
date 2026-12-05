@@ -3,12 +3,13 @@ package com.example.RecyclingApp.entity;
 import lombok.*;
 import jakarta.persistence.*;
 
+import java.util.List;
+
+@Entity
+@Data
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
-@Setter
-@Getter
-@Entity
 @Table(name = "member_table")
 public class MemberEntity {
 
@@ -28,4 +29,9 @@ public class MemberEntity {
     private String city;
 
     private String county;
+
+    private String authority;
+
+    @OneToMany(mappedBy = "memberEntity", cascade = CascadeType.REMOVE)
+    private List<CommunityEntity> communityEntityList;
 }

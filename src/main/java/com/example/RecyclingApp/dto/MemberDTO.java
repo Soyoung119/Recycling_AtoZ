@@ -1,46 +1,52 @@
 package com.example.RecyclingApp.dto;
 
+import com.example.RecyclingApp.entity.MemberEntity;
 import lombok.*;
 
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
-@ToString(exclude ={"password", "confirmPassword"})
 public class MemberDTO {
-    private Long id;
-    private String firstname;
-    private String lastname;
-    private String emailAddress;
-    private String password;
-    private String confirmPassword;
-    private String city;
-    private String county;
+    @Data
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class MemberRequest {
+        private String firstname;
+        private String lastname;
+        private String emailAddress;
+        private String password;
+        private String confirmPassword;
+        private String city;
+        private String county;
 
-//    public MemberDTO(Long id, String firstname, String lastname, String emailAddress, String password, String confirmPassword, String city, String county) {
-//        this.id = id;
-//        this.firstname = firstname;
-//        this.lastname = lastname;
-//        this.emailAddress = emailAddress;
-//        this.password = password;
-//        this.confirmPassword = confirmPassword;
-//        this.city = city;
-//        this.county = county;
-//    }
+        public static MemberEntity toEntity(MemberDTO.MemberRequest request) {
+            return MemberEntity.builder()
+                    .firstname(request.getFirstname())
+                    .lastname(request.getLastname())
+                    .emailAddress(request.getEmailAddress())
+                    .password(request.getPassword())
+                    .city(request.getCity())
+                    .county(request.getCounty()).build();
+        }
+    }
+    @Data
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class MemberResponse {
+        private Long id;
+        private String firstname;
+        private String lastname;
+        private String emailAddress;
+        private String city;
+        private String county;
 
-//    @Override
-//    public String toString() {
-//        return "MemberDTO{" +
-//                "id=" + id +
-//                ", firstname='" + firstname + '\'' +
-//                ", lastname='" + lastname + '\'' +
-//                ", emailAddress='" + emailAddress + '\'' +
-//                ", password='" + password + '\'' +
-//                ", confirmPassword='" + confirmPassword + '\'' +
-//                ", city='" + city + '\'' +
-//                ", county='" + county + '\'' +
-//                '}';
-//    }
-
-
+        public static MemberDTO.MemberResponse fromEntity(MemberEntity memberEntity){
+            return MemberDTO.MemberResponse.builder()
+                    .id(memberEntity.getId())
+                    .firstname(memberEntity.getFirstname())
+                    .lastname(memberEntity.getLastname())
+                    .emailAddress(memberEntity.getEmailAddress())
+                    .city(memberEntity.getCity())
+                    .county(memberEntity.getCounty()).build();
+        }
+    }
 }

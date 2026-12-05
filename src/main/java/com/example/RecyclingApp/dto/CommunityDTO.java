@@ -28,7 +28,6 @@ public class CommunityDTO {
                     .textarea(request.getTextarea())
                     .views(0)
                     .fileAttached(false).build();
-
         }
 
         public static CommunityEntity toFileEntity(CommunityDTO.CommunityRequest request){

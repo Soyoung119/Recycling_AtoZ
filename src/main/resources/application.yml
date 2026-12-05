@@ -26,7 +26,7 @@ spring:
 
   # Pretty print SQL
   jpa:
-    show-sql: true
+    show-sql: false
     hibernate:
       ddl-auto: update
       format_sql: true
@@ -46,7 +46,7 @@ spring:
                 BasicBinder: TRACE
 
 # Spring data jpa
-  database-platform: org.hibernate.dialect.MySQL5InnoDBDialect
+  database-platform: org.hibernate.dialect.MySQLDialect
   open-in-view: false
 
 #  rootLogger:

@@ -3,8 +3,10 @@ package com.example.RecyclingApp.service;
 import com.example.RecyclingApp.dto.CommunityDTO;
 import com.example.RecyclingApp.entity.CommunityEntity;
 import com.example.RecyclingApp.entity.CommunityFileEntity;
+import com.example.RecyclingApp.entity.MemberEntity;
 import com.example.RecyclingApp.repository.CommunityFileRepository;
 import com.example.RecyclingApp.repository.CommunityRepository;
+import com.example.RecyclingApp.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,13 +29,18 @@ public class CommunityService {
     private final CommunityRepository communityRepository;
     private final CommunityFileRepository communityFileRepository;
 
-    public void save(CommunityDTO.CommunityRequest request) throws IOException {
-        if (request.getCommunityFile() == null
-                || request.getCommunityFile().isEmpty()) {
+    public void save(CommunityDTO.CommunityRequest request, MemberEntity memberEntity) throws IOException {
+        boolean hasFile = request.getCommunityFile() != null
+                && request.getCommunityFile().stream()
+                .anyMatch(file -> !file.isEmpty());
+
+        if (!hasFile) {
             CommunityEntity communityEntity = CommunityDTO.CommunityRequest.toEntity(request);
+            communityEntity.setMemberEntity(memberEntity);
             communityRepository.save(communityEntity);
         } else{
             CommunityEntity communityEntity = CommunityDTO.CommunityRequest.toFileEntity(request);
+            communityEntity.setMemberEntity(memberEntity);
             CommunityEntity community = communityRepository.save(communityEntity);
             for(MultipartFile communityFile: request.getCommunityFile()) {
                 String originalFilename = communityFile.getOriginalFilename();
@@ -45,6 +52,7 @@ public class CommunityService {
             }
         }
     }
+
     @Transactional
     public List<CommunityDTO.CommunityResponse> findAll() {
         List<CommunityEntity> communityEntityList = communityRepository.findAll();
@@ -67,8 +75,16 @@ public class CommunityService {
         return CommunityDTO.CommunityResponse.fromEntity(communityEntity);
     }
 
+    public boolean isWriter(Long communityId, Long userId){
+        CommunityEntity communityEntity = communityRepository.findById(communityId)
+                .orElseThrow(() -> new IllegalArgumentException("Post not found"));
+        Long writerId = communityEntity.getMemberEntity().getId();
+
+        return writerId.equals(userId);
+    }
+
     @Transactional
-    public CommunityDTO.CommunityResponse update(Long id, CommunityDTO.CommunityRequest request) {
+    public CommunityDTO.CommunityResponse edit(Long id, CommunityDTO.CommunityRequest request) {
         CommunityEntity communityEntity = communityRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
         communityEntity.setTitle(request.getTitle());

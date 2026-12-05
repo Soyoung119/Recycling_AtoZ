@@ -1,11 +1,16 @@
 package com.example.RecyclingApp.controller;
 
 import com.example.RecyclingApp.dto.MemberDTO;
-import com.example.RecyclingApp.entity.MemberEntity;
-import com.example.RecyclingApp.repository.MemberRepository;
 import com.example.RecyclingApp.service.MemberService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +21,7 @@ import java.util.List;
 @Controller
 @Slf4j
 @RequiredArgsConstructor
-public class IndexController {
+public class MemberController {
     private final MemberService memberService;
 
     @GetMapping("/recycling/articles/signup")
@@ -25,9 +30,9 @@ public class IndexController {
     }
 
     @PostMapping("/recycling/articles/create")
-    public String signup(@ModelAttribute MemberDTO memberDTO){
-        System.out.println(memberDTO.toString());
-        memberService.save(memberDTO);
+    public String signup(@ModelAttribute MemberDTO.MemberRequest request){
+        System.out.println(request.toString());
+        memberService.save(request);
         return "articles/signin";
     }
 
@@ -36,63 +41,50 @@ public class IndexController {
         return "articles/signin";
     }
 
-    @PostMapping("/recycling/articles/signin")
-    public String signin(@ModelAttribute MemberDTO memberDTO, HttpSession session, Model model){
-        log.info("Try to sign-in: {}", memberDTO.toString());
-        MemberDTO loginResult = memberService.signin(memberDTO);
-        if(loginResult !=null){
-            log.info("Login successfully. Redirect to /recycling/userindex");
-            session.setAttribute("user", loginResult.getEmailAddress());
-            session.setAttribute("firstname", loginResult.getFirstname());
-            return "redirect:/recycling/userIndex";
-        } else{
-            log.info("Login failed. Return to /articles/signin");
-            model.addAttribute("error", "Login failed. Try again! ");
-            return "articles/signin";
-        }
+    @GetMapping("/recycling/articles/update")
+    public String updateForm(@AuthenticationPrincipal UserDetails userDetails, Model model){
+        String emailAddress = userDetails.getUsername();
+        MemberDTO.MemberResponse response = memberService.updateForm(emailAddress);
+        model.addAttribute("updateMember", response);
+        return "articles/update";
+    }
+
+    @PostMapping("/recycling/articles/update/{id}")
+    public String update(@PathVariable Long id, @ModelAttribute MemberDTO.MemberRequest request){
+        memberService.update(id, request);
+        return "redirect:/recycling/articles//list/" + id;
     }
 
     @GetMapping("/recycling/articles/admin/list")
     public String findAll(Model model){
-        List<MemberDTO> memberDTOList = memberService.findAll();
-        model.addAttribute("memberList", memberDTOList);
+        List<MemberDTO.MemberResponse> memberList = memberService.findAll();
+        model.addAttribute("memberList", memberList);
         return "articles/list";
     }
 
-    @GetMapping("/recycling/articles/admin/list/{id}")
-    public String findById(@PathVariable Long id,Model model){
-        MemberDTO memberDTO = memberService.findById(id);
-        model.addAttribute("member", memberDTO);
+    @GetMapping("/recycling/articles/list/{id}")
+    public String findById(@PathVariable Long id,Model model, Authentication authentication){
+        MemberDTO.MemberResponse response = memberService.findById(id);
+        if (!response.getEmailAddress().equals(authentication.getName())) {
+            throw new AccessDeniedException("Access denied.");
+        }
+        model.addAttribute("member", response);
         return "articles/detail";
     }
 
-    @GetMapping("/recycling/articles/update")
-    public String updateForm(HttpSession session, Model model){
-        String myEmail = (String) session.getAttribute("user");
-        MemberDTO memberDTO = memberService.updateForm(myEmail);
-        model.addAttribute("updateMember", memberDTO);
-        return "articles/update";
-    }
+    @PostMapping("/recycling/articles/delete/{id}")
+    public String delete(
+            @PathVariable Long id,
+            RedirectAttributes rttr,
+            Authentication authentication,
+            HttpServletRequest request,
+            HttpServletResponse response) {
 
-    @PostMapping("/recycling/articles/update")
-    public String update(@ModelAttribute MemberDTO memberDTO){
-        memberService.update(memberDTO);
-        return "redirect:/recycling/articles/admin/list/" + memberDTO.getId();
-    }
-
-    @GetMapping("/recycling/articles/delete/{id}")
-    public String delete(@PathVariable Long id, RedirectAttributes rttr){
         memberService.deleteById(id);
-        rttr.addFlashAttribute("msg", "Deleted successfully!");
-        return "redirect:/recycling/articles/admin/list";
+        SecurityContextLogoutHandler logoutHandler = new SecurityContextLogoutHandler();
+        logoutHandler.logout(request, response, authentication);
+        rttr.addFlashAttribute("msg", "Your account has been successfully deleted!");
+
+        return "redirect:/recycling/articles/signin";
     }
-
-    @GetMapping("/recycling/logout")
-        public String logout(HttpSession session){
-            session.invalidate();
-            return "userIndex";
-        }
-
-
-
 }
